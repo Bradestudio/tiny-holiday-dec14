@@ -1,20 +1,34 @@
-"""One tiny invented holiday, written to /output/entry.txt."""
+"""Name a tiny holiday for today: one funny line, stdlib only, no network."""
 
 import os
 
-LINE = (
-    "Leftovers' Big Night: serve yesterday's leftovers on the good "
-    "plate tonight, light a candle, and call it the tasting menu."
+HOLIDAY = (
+    "National Blanket-Cape Day: Declare The Couch A Tiny Kingdom "
+    "And Tax Every Snack Exactly One Bite"
 )
 
 
-def main() -> None:
-    # Gate: UTF-8 text of 1 to 140 characters, not only white space.
-    assert 1 <= len(LINE) <= 140
-    assert LINE.strip()
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+def write_entry(line):
+    """Write the line to /output/entry.txt, falling back to output/entry.txt."""
+    for directory in ("/output", "output"):
+        try:
+            os.makedirs(directory, exist_ok=True)
+            path = os.path.join(directory, "entry.txt")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(line)
+            return path
+        except OSError:
+            continue
+    raise OSError("could not write entry.txt to /output or output/")
+
+
+def main():
+    holiday = " ".join(HOLIDAY.split())
+    assert "\n" not in holiday
+    assert len(holiday.split()) <= 25
+    line = holiday + "\n"
+    write_entry(line)
+    print(holiday)
 
 
 if __name__ == "__main__":
